@@ -30,7 +30,7 @@ let reportSelectedProjectKey = '';
 let reportViewModelCache = null;
 
 function normalizeReportLayout(value){
-  return ['cards','timeline','split'].includes(value) ? value : 'cards';
+  return ['cards','list','timeline','split'].includes(value) ? value : 'cards';
 }
 
 function normalizeReportTimelineScale(value){
@@ -59,10 +59,10 @@ function applyReportLayoutState(){
     const active = layout === effectiveLayout;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.hidden = useLegacyReportsUi() && layout === 'split';
+    btn.hidden = useLegacyReportsUi() && (layout === 'split' || layout === 'list');
   });
   const scaleWrap = document.getElementById('reportTimelineScaleWrap');
-  if(scaleWrap) scaleWrap.hidden = useLegacyReportsUi() || effectiveLayout === 'cards';
+  if(scaleWrap) scaleWrap.hidden = useLegacyReportsUi() || (effectiveLayout !== 'timeline' && effectiveLayout !== 'split');
   const scaleSelect = document.getElementById('reportTimelineScale');
   if(scaleSelect) scaleSelect.value = reportTimelineScale;
   const expandBtn = document.getElementById('reportExpandAll');
@@ -85,13 +85,13 @@ function loadStoredReportLayout(){
     reportLayout = 'cards';
     reportTimelineScale = 'week';
   }
-  if(useLegacyReportsUi() && reportLayout === 'split') reportLayout = 'cards';
+  if(useLegacyReportsUi() && (reportLayout === 'split' || reportLayout === 'list')) reportLayout = 'cards';
   applyReportLayoutState();
 }
 
 function setReportLayout(nextLayout){
   reportLayout = normalizeReportLayout(nextLayout);
-  if(useLegacyReportsUi() && reportLayout === 'split') reportLayout = 'cards';
+  if(useLegacyReportsUi() && (reportLayout === 'split' || reportLayout === 'list')) reportLayout = 'cards';
   try{
     window.localStorage?.setItem(REPORT_LAYOUT_STORAGE_KEY, reportLayout);
   }catch(e){}
@@ -578,7 +578,7 @@ function openProjectReportForCode(code){
 
 async function openProjectEditForCode(code){
   if(!code || !isAdmin) return;
-  if(typeof setWorkHubTab === 'function') setWorkHubTab('projects');
+  if(typeof setWorkHubTab === 'function') setWorkHubTab('create');
   const project = jobCache.find(j=> (j.code || '') === code);
   if(project) await setEditMode(project);
 }
@@ -1099,87 +1099,10 @@ async function deleteProjectApi(code){
 }
 
 async function renderProjects(){
-  const tbody = document.querySelector('#projectTable tbody');
-  if(!tbody) return;
   const requestId = ++projectRenderRequestId;
-  tbody.innerHTML = '';
   const jobs = await loadJobs();
   if(requestId !== projectRenderRequestId) return;
   updateProjectsOverview(jobs);
-  const search = (document.getElementById('projectSearchBox')?.value || '').toLowerCase();
-  let filtered = jobs.slice();
-  if(projectViewFilter && projectViewFilter !== 'all'){
-    filtered = filtered.filter(project=> matchesProjectViewFilter(project, projectViewFilter));
-  }
-  if(search){
-    filtered = filtered.filter(j=>{
-      const code = (j.code || '').toLowerCase();
-      const name = (j.name || '').toLowerCase();
-      const location = (j.location || '').toLowerCase();
-      const status = (j.status || '').toLowerCase();
-      const notes = (j.notes || '').toLowerCase();
-      return code.includes(search) || name.includes(search) || location.includes(search) || status.includes(search) || notes.includes(search);
-    });
-  }
-  filtered.sort(compareProjectsForDisplay);
-
-  const countBadge = document.getElementById('projectCount');
-  if(countBadge) countBadge.textContent = `${filtered.length} shown`;
-
-  const actionsHeader = document.getElementById('projectActionsHeader');
-  if(actionsHeader) actionsHeader.style.display = '';
-
-  const colCount = 9;
-  if(!filtered.length){
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="${colCount}" style="text-align:center;color:#6b7280;">No projects found</td>`;
-    tbody.appendChild(tr);
-    return;
-  }
-
-  filtered.forEach(project=>{
-    const tr = document.createElement('tr');
-    const statusLabel = formatStatus(project.status);
-    const statusClass = getStatusPillClass(project.status);
-    const startLabel = formatDate(project.startDate);
-    const endLabel = formatDate(project.endDate);
-    const locationLabel = project.location || '';
-    const notesLabel = formatNotes(project.notes);
-    const updatedLabel = formatDateTime(project.updatedAt);
-    const actionButtons = [`<button class="action-btn report-project-btn" data-code="${project.code}">Report</button>`];
-    if(isAdmin){
-      actionButtons.push(`<button class="action-btn edit-btn" data-code="${project.code}">Edit</button>`);
-      actionButtons.push(`<button class="action-btn delete-btn" data-code="${project.code}">Delete</button>`);
-    }
-    const actionCell = `<td>${actionButtons.join('')}</td>`;
-    tr.innerHTML = `<td>${escapeHtml(project.code)}</td><td>${escapeHtml(project.name || '')}</td><td><span class="status-pill ${escapeHtml(statusClass)}">${escapeHtml(statusLabel)}</span></td><td>${startLabel}</td><td>${endLabel}</td><td>${escapeHtml(locationLabel)}</td><td title="${escapeHtml(project.notes || '')}">${escapeHtml(notesLabel)}</td><td>${updatedLabel}</td>${actionCell}`;
-    tbody.appendChild(tr);
-  });
-
-  document.querySelectorAll('.report-project-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=> openProjectReportForCode(btn.dataset.code || ''));
-  });
-
-  if(isAdmin){
-    document.querySelectorAll('.edit-btn').forEach(btn=>{
-      btn.addEventListener('click', async ev=>{
-        const code = ev.target.dataset.code;
-        await openProjectEditForCode(code);
-      });
-    });
-    document.querySelectorAll('.delete-btn').forEach(btn=>{
-      btn.addEventListener('click', async ev=>{
-        const code = ev.target.dataset.code;
-        if(!confirm(`Delete project "${code}"?`)) return;
-        const ok = await deleteProjectApi(code);
-        if(!ok) alert('Failed to delete project');
-        else {
-          if(editingCode === code) clearEditMode();
-          await renderProjects();
-        }
-      });
-    });
-  }
 }
 
 function initProjectForm(){
@@ -1266,26 +1189,35 @@ function initProjectForm(){
 function initTabs(){
   const buttons = document.querySelectorAll('.mode-btn[data-tab]');
   const contents = document.querySelectorAll('.mode-content');
+  const availableTabs = new Set(['overview','create','report']);
+  const normalizeWorkHubTab = (tab)=>{
+    const nextTab = String(tab || '').trim().toLowerCase();
+    if(nextTab === 'projects') return 'report';
+    if(!availableTabs.has(nextTab)) return isAdmin ? 'overview' : 'report';
+    if(nextTab === 'create' && !isAdmin) return isAdmin ? 'overview' : 'report';
+    return nextTab;
+  };
   const refreshActiveTab = (tab)=>{
-    if(tab === 'projects') renderProjects();
+    if(tab === 'overview' || tab === 'create') renderProjects();
     else if(tab === 'report') renderReport();
   };
   const setTab = (tab)=>{
-    buttons.forEach(b=> b.classList.toggle('active', b.dataset.tab === tab));
-    contents.forEach(c=> c.classList.toggle('active', c.id === `${tab}-tab`));
-    if(history.replaceState) history.replaceState(null, '', `#${tab}`);
-    refreshActiveTab(tab);
+    const nextTab = normalizeWorkHubTab(tab);
+    buttons.forEach(b=> b.classList.toggle('active', b.dataset.tab === nextTab));
+    contents.forEach(c=> c.classList.toggle('active', c.id === `${nextTab}-tab`));
+    if(history.replaceState) history.replaceState(null, '', `#${nextTab}`);
+    refreshActiveTab(nextTab);
   };
   setWorkHubTab = setTab;
   buttons.forEach(btn=>{
     btn.addEventListener('click', ()=> setTab(btn.dataset.tab));
   });
   const hash = (window.location.hash || '').replace('#','');
-  const startTab = (hash === 'report' || hash === 'projects') ? hash : (isAdmin ? 'projects' : 'report');
+  const startTab = normalizeWorkHubTab(hash || (isAdmin ? 'overview' : 'report'));
   setTab(startTab);
   window.addEventListener('hashchange', ()=>{
     const next = (window.location.hash || '').replace('#','');
-    if(next === 'report' || next === 'projects') setTab(next);
+    setTab(next);
   });
   window.addEventListener('pageshow', ()=>{
     const active = document.querySelector('.mode-btn[data-tab].active')?.dataset.tab || '';
@@ -1299,16 +1231,6 @@ function initTabs(){
 }
 
 function initWorkHubControls(){
-  document.querySelectorAll('.workhub-project-filter').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      projectViewFilter = btn.dataset.filter || 'all';
-      document.querySelectorAll('.workhub-project-filter').forEach(filterBtn=>{
-        filterBtn.classList.toggle('active', filterBtn === btn);
-      });
-      renderProjects();
-    });
-  });
-
   document.querySelectorAll('.workhub-stage-btn').forEach(btn=>{
     btn.addEventListener('click', ()=> setWorkHubFormStage(btn.dataset.stage || 'details'));
   });
@@ -1324,7 +1246,7 @@ function initWorkHubControls(){
   });
 
   document.getElementById('jobOverviewNewBtn')?.addEventListener('click', ()=>{
-    if(typeof setWorkHubTab === 'function') setWorkHubTab('projects');
+    if(typeof setWorkHubTab === 'function') setWorkHubTab('create');
     setWorkHubFormStage('details');
     document.getElementById('workHubCreateCard')?.scrollIntoView({ behavior:'smooth', block:'start' });
     document.getElementById('jobCode')?.focus();
@@ -2208,6 +2130,66 @@ function renderReportCardsV2(viewModel, container){
   container.innerHTML = viewModel.views.map(view=> `<article class="report-v2-card">${buildV2ReportCardMarkup(view)}</article>`).join('');
 }
 
+function buildReportListRowMarkup(view){
+  const signalMarkup = buildReportMarkerMarkup(view.markers, 'chip') || '<span class="report-empty-inline">None</span>';
+  return `
+    <tr>
+      <td>
+        <button type="button" class="report-list-project report-project-select" data-project="${view.key}">
+          <strong>${escapeHtml(view.project.projectId)}</strong>
+          ${view.nameLabel ? `<span>${escapeHtml(view.nameLabel)}</span>` : ''}
+        </button>
+      </td>
+      <td>
+        <div class="report-list-statuses">
+          <span class="badge info">${escapeHtml(view.statusLabel)}</span>
+          <span class="badge ${view.materialStatusClass}">${escapeHtml(view.materialStats.statusLabel)}</span>
+        </div>
+      </td>
+      <td>${escapeHtml(view.datesLabel)}</td>
+      <td>${escapeHtml(view.locationLabel)}</td>
+      <td>${view.materialStats.outstandingLines}</td>
+      <td>${view.reservedQty}</td>
+      <td>${view.checkedOutQty}</td>
+      <td>${escapeHtml(view.lastActivityLabel)}</td>
+      <td><div class="report-list-signals">${signalMarkup}</div></td>
+      <td>
+        <div class="report-list-actions">
+          <button type="button" class="action-btn report-project-select" data-project="${view.key}">Detail</button>
+          ${isAdmin && !isGeneralProject(view.project.projectId) ? `<button type="button" class="action-btn report-edit-btn" data-code="${view.project.projectId}">Edit</button>` : ''}
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function renderReportListV2(viewModel, container){
+  container.className = 'report-stage report-stage-list';
+  container.innerHTML = `
+    <div class="report-list-shell">
+      <table class="report-list-table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Start / End</th>
+            <th>Location</th>
+            <th>Open Lines</th>
+            <th>Reserved</th>
+            <th>Checked Out</th>
+            <th>Last Activity</th>
+            <th>Signals</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${viewModel.views.map(buildReportListRowMarkup).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
 function renderReportTimelineV2(viewModel, container, { split = false } = {}){
   const metrics = viewModel.timeline;
   const rowsMarkup = viewModel.views.map(view=> buildTimelineRowMarkup(view, metrics, { split })).join('');
@@ -2234,6 +2216,10 @@ function renderReportV2Presentation(viewModel, container){
   }
   if(reportLayout === 'timeline'){
     renderReportTimelineV2(viewModel, container, { split:false });
+    return;
+  }
+  if(reportLayout === 'list'){
+    renderReportListV2(viewModel, container);
     return;
   }
   renderReportCardsV2(viewModel, container);
@@ -2401,7 +2387,7 @@ function workflowPrimaryAction(project){
     case 'close_returns':
       return { href: 'inventory-operations.html?mode=return', label: 'Process Returns' };
     case 'plan_materials':
-      return { href: '#projects', label: 'Edit Project' };
+      return { href: '#create', label: 'Edit Project' };
     default:
       return { href: '#report', label: 'Review Project' };
   }
@@ -2634,8 +2620,9 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   const user = window.utils?.getSession?.();
   isAdmin = user?.role === 'admin' || user?.role === 'dev';
 
-  const adminOnly = document.querySelector('.admin-only');
-  if(adminOnly && !isAdmin) adminOnly.style.display = 'none';
+  document.querySelectorAll('.admin-only').forEach((node)=>{
+    if(!isAdmin) node.style.display = 'none';
+  });
   const overviewNewBtn = document.getElementById('jobOverviewNewBtn');
   if(overviewNewBtn && !isAdmin) overviewNewBtn.style.display = 'none';
   loadStoredReportLayout();
@@ -2663,13 +2650,13 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   initProjectForm();
 
   const searchParam = new URLSearchParams(window.location.search).get('search');
-  const projectSearch = document.getElementById('projectSearchBox');
-  if(searchParam && projectSearch){
-    projectSearch.value = searchParam;
-    await renderProjects();
+  const reportSearch = document.getElementById('reportSearchBox');
+  if(searchParam && reportSearch){
+    reportSearch.value = searchParam;
+    if(typeof setWorkHubTab === 'function') setWorkHubTab('report');
+    await renderReport();
   }
 
-  document.getElementById('projectSearchBox')?.addEventListener('input', renderProjects);
   document.getElementById('reportSearchBox')?.addEventListener('input', renderReport);
   document.getElementById('reportSortSelect')?.addEventListener('change', renderReport);
   document.getElementById('reportStatusFilter')?.addEventListener('change', renderReport);
