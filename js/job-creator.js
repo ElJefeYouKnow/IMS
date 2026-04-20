@@ -10,6 +10,7 @@ let projectRenderRequestId = 0;
 let reportRenderRequestId = 0;
 let projectViewFilter = 'all';
 let activeFormStage = 'details';
+let workhubReadinessDrawerOpen = false;
 let setWorkHubTab = null;
 let addDraftDirty = false;
 let draftRefreshTimer = 0;
@@ -28,6 +29,33 @@ let reportLayout = 'cards';
 let reportTimelineScale = 'week';
 let reportSelectedProjectKey = '';
 let reportViewModelCache = null;
+
+function applyWorkhubReadinessDrawerState(){
+  const drawer = document.getElementById('workhubReadinessDrawer');
+  const backdrop = document.getElementById('workhubReadinessBackdrop');
+  const toggle = document.getElementById('workhubReadinessToggle');
+  const createCard = document.getElementById('workHubCreateCard');
+  const open = !!workhubReadinessDrawerOpen;
+  if(drawer){
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  if(backdrop) backdrop.hidden = !open;
+  if(toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(createCard) createCard.classList.toggle('readiness-drawer-open', open);
+}
+
+function setWorkhubReadinessDrawer(nextOpen, { focusClose = false } = {}){
+  workhubReadinessDrawerOpen = !!nextOpen;
+  applyWorkhubReadinessDrawerState();
+  if(workhubReadinessDrawerOpen && focusClose){
+    window.setTimeout(()=> document.getElementById('workhubReadinessClose')?.focus(), 40);
+  }
+}
+
+function toggleWorkhubReadinessDrawer(){
+  setWorkhubReadinessDrawer(!workhubReadinessDrawerOpen, { focusClose: !workhubReadinessDrawerOpen });
+}
 
 function normalizeReportLayout(value){
   return ['cards','list','timeline','split'].includes(value) ? value : 'cards';
@@ -738,6 +766,7 @@ function updateDraftSummary(){
   setText('jobDraftCatalogCount', state.matchedCount);
   setText('jobDraftSupplierGapCount', state.supplierGapCount);
   setText('jobDraftWarningCount', state.warnings.length);
+  setText('jobDrawerWarningCount', state.warnings.length);
   const workflowText = document.getElementById('jobDraftWorkflowText');
   if(workflowText){
     if(!state.hasMeaningfulContent){
@@ -754,6 +783,13 @@ function updateDraftSummary(){
   if(actionBadge){
     actionBadge.className = `badge ${state.readinessTone}`;
     actionBadge.textContent = state.readinessLabel;
+  }
+  const drawerLabel = document.getElementById('jobDrawerReadinessLabel');
+  if(drawerLabel) drawerLabel.textContent = state.readinessLabel;
+  const drawerCount = document.getElementById('jobDrawerWarningCount');
+  if(drawerCount){
+    drawerCount.className = `workhub-readiness-peek-count ${state.readinessTone}`;
+    drawerCount.textContent = state.warnings.length;
   }
   const healthBadge = document.getElementById('jobDraftHealthBadge');
   if(healthBadge){
@@ -1206,6 +1242,7 @@ function initTabs(){
     buttons.forEach(b=> b.classList.toggle('active', b.dataset.tab === nextTab));
     contents.forEach(c=> c.classList.toggle('active', c.id === `${nextTab}-tab`));
     if(history.replaceState) history.replaceState(null, '', `#${nextTab}`);
+    if(nextTab !== 'create') setWorkhubReadinessDrawer(false);
     refreshActiveTab(nextTab);
   };
   setWorkHubTab = setTab;
@@ -1231,6 +1268,10 @@ function initTabs(){
 }
 
 function initWorkHubControls(){
+  document.getElementById('workhubReadinessToggle')?.addEventListener('click', ()=> toggleWorkhubReadinessDrawer());
+  document.getElementById('workhubReadinessClose')?.addEventListener('click', ()=> setWorkhubReadinessDrawer(false));
+  document.getElementById('workhubReadinessBackdrop')?.addEventListener('click', ()=> setWorkhubReadinessDrawer(false));
+
   document.querySelectorAll('.workhub-stage-btn').forEach(btn=>{
     btn.addEventListener('click', ()=> setWorkHubFormStage(btn.dataset.stage || 'details'));
   });
@@ -1323,6 +1364,12 @@ function initWorkHubControls(){
     if(workflowText) workflowText.textContent = 'Local draft restored. Review it, then save when the shared record is ready for both modules.';
   }
   draftPersistenceReady = true;
+  document.addEventListener('keydown', (event)=>{
+    if(event.key === 'Escape' && workhubReadinessDrawerOpen){
+      setWorkhubReadinessDrawer(false);
+    }
+  });
+  applyWorkhubReadinessDrawerState();
   updateJobLifecyclePreview();
   setWorkHubFormStage(activeFormStage);
   requestDraftRefresh({ dirty:false });

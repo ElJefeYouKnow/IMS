@@ -53,7 +53,7 @@
       <div id="order-mode" class="mode-content active">
         <div class="page-grid">
           <section class="card inventory-card">
-            <p class="muted-text">Admin-only: log items that have been ordered but not yet received.</p>
+            <p class="muted-text">Log items that are ordered but not yet received.</p>
             <form id="orderForm" class="inventory-form" autocomplete="off">
               <div class="form-row">
                 <label>Default Project
@@ -177,7 +177,7 @@
       <div id="reserve-mode" class="mode-content">
         <div class="page-grid">
           <section class="card inventory-card">
-            <p class="muted-text">Admin-only: allocate stock to a job (removes from available until released).</p>
+            <p class="muted-text">Allocate stock to a project.</p>
             <form id="reserveForm" class="inventory-form" autocomplete="off">
               <div>
                 <div style="margin-bottom:6px;">
@@ -226,7 +226,7 @@
 
           <section class="card">
             <h3>Reassign Reserved Stock</h3>
-            <p class="muted" style="margin-top:-2px;">Move reserved stock between projects or back to general inventory.</p>
+            <p class="muted" style="margin-top:-2px;">Move reserved stock to another project or back to general inventory.</p>
             <form id="reassignForm" class="inventory-form" autocomplete="off">
               <div class="form-row">
                 <label class="with-suggest">Item Code
@@ -260,7 +260,7 @@
 
           <section class="card">
             <h3>Bulk Reserve (paste)</h3>
-            <p class="muted" style="margin-top:-2px;">Format: code,qty per line. Uses selected job above.</p>
+            <p class="muted" style="margin-top:-2px;">Format: code,qty per line.</p>
             <div class="form-row bulk-box">
               <label style="flex:1">Lines
                 <textarea id="reserve-bulk" rows="3" placeholder="ABC123,2&#10;XYZ9,5"></textarea>

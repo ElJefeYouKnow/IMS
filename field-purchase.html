@@ -86,7 +86,7 @@
                 </label>
                 <button id="purchase-veryfiScanBtn" type="button" class="muted">Scan With Veryfi</button>
               </div>
-              <span class="muted-text" style="display:block;margin-top:6px;">Add up to 2 receipt photos. Camera capture and gallery upload are both compressed before upload. Veryfi scanning uses the first attached receipt photo.</span>
+              <span class="muted-text" style="display:block;margin-top:6px;">Add up to 2 receipt photos. Veryfi uses the first photo.</span>
               <span id="purchase-receiptPhotoMsg" class="field-hint ok"></span>
               <span id="purchase-veryfiMsg" class="field-hint"></span>
             </label>
@@ -96,7 +96,7 @@
             <div class="purchase-save-head">
               <div>
                 <strong>Veryfi Receipt Scan</strong>
-                <p id="purchase-veryfiSummaryText" class="muted-text" style="margin:6px 0 0 0;">Attach a receipt photo and scan it to prefill vendor, receipt number, and line items.</p>
+                <p id="purchase-veryfiSummaryText" class="muted-text" style="margin:6px 0 0 0;">Scan a receipt photo to prefill vendor, receipt number, and lines.</p>
               </div>
               <span id="purchase-veryfiStatus" class="status-chip success">
                 <span class="dot"></span>
@@ -134,7 +134,7 @@
             <div class="purchase-save-head">
               <div>
                 <strong>Saved Purchase Verification</strong>
-                <p id="purchase-saveVerificationText" class="muted-text" style="margin:6px 0 0 0;">The next successful field purchase will show its saved batch details here.</p>
+                <p id="purchase-saveVerificationText" class="muted-text" style="margin:6px 0 0 0;">The next saved purchase will appear here.</p>
               </div>
               <span id="purchase-saveVerificationStatus" class="status-chip success">
                 <span class="dot"></span>
@@ -167,7 +167,7 @@
         <div class="card-header">
           <div>
             <h3 style="margin:0;">Field Purchase Log</h3>
-            <p class="muted-text" style="margin:6px 0 10px 0;">Review receipt batches with photos, item summaries, and an exportable receipt pack.</p>
+            <p class="muted-text" style="margin:6px 0 10px 0;">Review saved receipts, photos, and export packs.</p>
           </div>
           <div class="sync-row">
             <div class="sync-chip" id="purchaseSyncStatus" aria-live="polite"></div>

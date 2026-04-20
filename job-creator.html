@@ -42,7 +42,7 @@
         <div class="topbar-copy">
           <p class="topbar-eyebrow">Core Software</p>
           <h1>Work Hub</h1>
-          <p class="topbar-sub">Create the project record once, define what the job needs, and let Inventory and Operations receive the same source record in parallel.</p>
+          <p class="topbar-sub">Create the project once and let Inventory and Operations read the same record.</p>
         </div>
         <div class="topbar-right"><button id="logoutBtn" class="muted">Logout</button></div>
       </header>
@@ -50,8 +50,8 @@
       <section class="card stage-card workhub-stage-card">
         <div class="stage-copy">
           <p class="stage-kicker">Project Source Of Truth</p>
-          <h2>Projects begin here before Inventory or Operations starts working.</h2>
-          <p>Capture the job, schedule window, site context, notes, and requirements once. Inventory and Operations then read the same project record at the same time instead of passing work between departments first.</p>
+          <h2>Projects start here.</h2>
+          <p>Capture the core job details once so both modules work from the same record.</p>
         </div>
         <div class="stage-chips" aria-label="Work Hub flow">
           <span class="stage-chip">Create once</span>
@@ -73,8 +73,8 @@
           <div class="workhub-overview-head">
             <div class="workhub-overview-copy">
               <p class="stage-kicker">Project Overview</p>
-              <h3>Triaging project setup should be faster than building the project itself.</h3>
-              <p class="muted-text">Use the overview to catch upcoming jobs, incomplete setup, and the next project you need to clean up before both modules start moving from the shared record.</p>
+              <h3>See what needs attention before work starts.</h3>
+              <p class="muted-text">Catch upcoming jobs, incomplete setup, and recent changes.</p>
             </div>
             <div class="workhub-overview-actions">
               <button id="jobOverviewNewBtn" type="button" class="action-btn">New Project</button>
@@ -136,7 +136,7 @@
           <div class="workhub-form-head">
             <div class="workhub-form-copy">
               <h3>Create Project</h3>
-              <p class="muted-text">Build the project record in stages. When this is clean, Inventory and Operations both start from the same working truth at the same time.</p>
+              <p class="muted-text">Build the project in stages, then save one shared record.</p>
             </div>
             <div class="workhub-form-head-actions">
               <span id="jobDraftStatus" class="sync-chip offline">Draft not saved</span>
@@ -171,12 +171,12 @@
               <div class="workhub-stage-panel active" data-stage="details">
                 <div class="workhub-stage-intro">
                   <span class="badge info">Step 1</span>
-                  <p>Define the project identity first, then anchor it with schedule and site context so downstream modules inherit a clean starting record.</p>
+                  <p>Set the project details first so downstream views start clean.</p>
                 </div>
                 <section class="workhub-input-group">
                   <div class="workhub-input-group-head">
                     <h4>Identity</h4>
-                    <p>Set the durable project record fields that other modules will reference.</p>
+                    <p>Set the core fields other modules will reference.</p>
                   </div>
                   <div class="form-row">
                     <label>Project Code<input id="jobCode" required placeholder="Unique project number or name"></label>
@@ -187,7 +187,7 @@
                 <section class="workhub-input-group">
                   <div class="workhub-input-group-head">
                     <h4>Schedule</h4>
-                    <p>Give the project a usable window so readiness and timeline views sort correctly.</p>
+                    <p>Set the dates and location used in readiness and timeline views.</p>
                   </div>
                   <div class="form-row">
                     <label>Start Date<input id="jobStartDate" type="date"></label>
@@ -198,7 +198,7 @@
                 <section class="workhub-input-group">
                   <div class="workhub-input-group-head">
                     <h4>Context</h4>
-                    <p>Capture scope notes, site conditions, or anything Inventory and Operations should inherit with the project.</p>
+                    <p>Add notes or site context both modules should inherit.</p>
                   </div>
                   <div class="form-row">
                     <label>Notes<textarea id="jobNotes" rows="4" placeholder="Scope notes, site context, shared module context, or instructions"></textarea></label>
@@ -209,26 +209,26 @@
               <div class="workhub-stage-panel" data-stage="requirements">
                 <div class="workhub-stage-intro">
                   <span class="badge low">Step 2</span>
-                  <p>Materials are optional at creation. Start with the critical items now, or use bulk paste when you already have a rough takeoff.</p>
+                  <p>Materials are optional. Add them now or later.</p>
                 </div>
                 <div class="workhub-requirements-grid">
                   <section class="workhub-requirements-panel">
                     <div class="workhub-requirements-empty">
                       <div>
-                        <h4>Build The Material Plan</h4>
-                        <p>Add the first required line, then keep layering in demand as Inventory needs more definition.</p>
+                        <h4>Material Plan</h4>
+                        <p>Add the first lines now and expand later.</p>
                       </div>
                       <div class="workhub-requirements-hints">
-                        <span class="filter-chip">Project can save without materials</span>
-                        <span class="filter-chip">Supplier link is optional</span>
-                        <span class="filter-chip">Use one line per item code</span>
+                        <span class="filter-chip">Materials optional</span>
+                        <span class="filter-chip">Supplier optional</span>
+                        <span class="filter-chip">One line per item</span>
                       </div>
                     </div>
                     <div class="form-row" style="display:block;">
                       <div class="order-lines-header">
                         <div class="workhub-section-copy">
                           <strong>Needed Materials</strong>
-                          <span>Line-by-line composer for the initial material plan.</span>
+                          <span>Starter list for material demand.</span>
                         </div>
                         <button id="jobMaterialAddBtn" type="button" class="muted">Add Material</button>
                       </div>
@@ -238,7 +238,7 @@
                   <section class="workhub-requirements-panel workhub-bulk-panel">
                     <div class="workhub-input-group-head">
                       <h4>Bulk Paste</h4>
-                      <p>Paste rough takeoff rows when you already have a starter list from estimating or field planning.</p>
+                      <p>Paste a starter list from estimating or field planning.</p>
                     </div>
                     <div class="form-row bulk-box">
                       <label style="flex:1">Quick bulk paste (code,name,qty,notes)
@@ -251,7 +251,7 @@
                     </div>
                     <div class="workhub-bulk-note">
                       <span class="badge static">Format</span>
-                      <p>Use one line per item in the format <code>code,name,qty,notes</code>. Lines with a code and quantity will load into the composer.</p>
+                      <p>Use <code>code,name,qty,notes</code>. Rows with a code and quantity will load into the list.</p>
                     </div>
                   </section>
                 </div>
@@ -262,7 +262,7 @@
                   <div class="report-header">
                     <div class="report-header-copy">
                       <h3>Project Review</h3>
-                      <p>Check setup quality before you save. This becomes the shared project record that Inventory and Operations will both inherit in parallel.</p>
+                      <p>Check the project before saving.</p>
                     </div>
                     <div class="report-header-meta">
                       <span id="jobDraftHealthBadge" class="badge info">Checking draft</span>
@@ -289,19 +289,19 @@
                   <div class="workhub-review-grid">
                     <div class="workhub-review-section">
                       <h4>Draft Summary</h4>
-                      <p id="jobReviewSummary" class="muted-text">Complete the draft to see how the shared project record will flow into both modules.</p>
+                      <p id="jobReviewSummary" class="muted-text">Complete the draft to see the saved project summary.</p>
                       <div id="jobReviewHighlights" class="filter-chips"></div>
                     </div>
                     <div class="workhub-review-section">
                       <h4>Material Preview</h4>
                       <div id="jobReviewMaterials" class="workhub-review-list">
-                        <div class="report-empty">Materials are optional at project creation. Add them here when Inventory needs them.</div>
+                        <div class="report-empty">Add materials here when needed.</div>
                       </div>
                     </div>
                     <div class="workhub-review-section">
                       <h4>Warnings</h4>
                       <ul id="jobReviewWarnings" class="workhub-warning-list">
-                        <li class="report-empty">Warnings will appear here when the draft needs attention.</li>
+                        <li class="report-empty">Warnings appear here when needed.</li>
                       </ul>
                     </div>
                   </div>
@@ -315,42 +315,52 @@
                 <button id="jobClearBtn" type="button" class="muted">Clear</button>
               </div>
             </form>
-
-            <aside class="workhub-health-card">
+          </div>
+          <button id="workhubReadinessToggle" type="button" class="workhub-readiness-peek" aria-expanded="false" aria-controls="workhubReadinessDrawer">
+            <span class="workhub-readiness-peek-copy">
+              <small>Live Readiness</small>
+              <strong id="jobDrawerReadinessLabel">Draft</strong>
+            </span>
+            <span id="jobDrawerWarningCount" class="workhub-readiness-peek-count">0</span>
+          </button>
+          <div id="workhubReadinessBackdrop" class="workhub-readiness-backdrop" hidden></div>
+          <aside id="workhubReadinessDrawer" class="workhub-health-card workhub-health-drawer" aria-hidden="true" tabindex="-1">
+            <div class="workhub-drawer-head">
               <div class="card-header">
                 <h3>Live Readiness</h3>
                 <span id="jobDraftActionBadge" class="badge static">Draft</span>
               </div>
-              <p id="jobDraftWorkflowText" class="muted-text">Start with the project identity, then move into materials and review.</p>
-              <div class="summary-grid workhub-health-grid">
-                <div class="summary-item">
-                  <span>Material Lines</span>
-                  <strong id="jobDraftLineCount">-</strong>
-                </div>
-                <div class="summary-item">
-                  <span>Total Qty</span>
-                  <strong id="jobDraftQtyTotal">-</strong>
-                </div>
-                <div class="summary-item">
-                  <span>Catalog Matched</span>
-                  <strong id="jobDraftCatalogCount">-</strong>
-                </div>
-                <div class="summary-item">
-                  <span>Supplier Gaps</span>
-                  <strong id="jobDraftSupplierGapCount">-</strong>
-                </div>
+              <button id="workhubReadinessClose" type="button" class="action-btn workhub-drawer-close">Close</button>
+            </div>
+            <p id="jobDraftWorkflowText" class="muted-text">Start with details, then add materials if needed.</p>
+            <div class="summary-grid workhub-health-grid">
+              <div class="summary-item">
+                <span>Material Lines</span>
+                <strong id="jobDraftLineCount">-</strong>
               </div>
-              <div class="workhub-warning-shell">
-                <div class="workhub-warning-head">
-                  <h4>Warnings</h4>
-                  <span id="jobDraftWarningCount" class="badge static">0</span>
-                </div>
-                <ul id="jobDraftWarnings" class="workhub-warning-list">
-                  <li class="report-empty">Warnings will appear here when the draft needs attention.</li>
-                </ul>
+              <div class="summary-item">
+                <span>Total Qty</span>
+                <strong id="jobDraftQtyTotal">-</strong>
               </div>
-            </aside>
-          </div>
+              <div class="summary-item">
+                <span>Catalog Matched</span>
+                <strong id="jobDraftCatalogCount">-</strong>
+              </div>
+              <div class="summary-item">
+                <span>Supplier Gaps</span>
+                <strong id="jobDraftSupplierGapCount">-</strong>
+              </div>
+            </div>
+            <div class="workhub-warning-shell">
+              <div class="workhub-warning-head">
+                <h4>Warnings</h4>
+                <span id="jobDraftWarningCount" class="badge static">0</span>
+              </div>
+              <ul id="jobDraftWarnings" class="workhub-warning-list">
+                <li class="report-empty">Warnings appear here when needed.</li>
+              </ul>
+            </div>
+          </aside>
         </section>
       </div>
 
@@ -359,7 +369,7 @@
           <div class="report-header">
             <div class="report-header-copy">
               <h3>Reports</h3>
-              <p>See upcoming work first, track readiness by module, and understand which projects still need definition before Inventory and Operations pick them up from the shared record.</p>
+              <p>Scan readiness, timing, and gaps across projects.</p>
             </div>
             <div class="report-header-meta">
               <span id="reportShowingCount" class="badge info">-</span>

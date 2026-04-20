@@ -89,7 +89,7 @@
             </div>
             <div class="inventory-card" style="margin-top:16px;">
               <h4>Install App</h4>
-              <p class="muted-text">Install IMS as a PWA for faster access and offline status.</p>
+              <p class="muted-text">Install IMS for faster access and offline support.</p>
               <div class="form-row">
                 <button id="installAppBtn" type="button" class="settings-action">Install App</button>
                 <span id="installAppMsg" class="muted-text"></span>
@@ -163,19 +163,19 @@
           <div id="panelNotifications" class="settings-panel" style="display:none;">
             <section class="inventory-card">
               <h3>Notifications</h3>
-              <p class="muted-text">Choose which email alerts Modulr should send to your account. Some operational alerts only send when your role is eligible.</p>
+              <p class="muted-text">Choose which email alerts you receive.</p>
               <div class="notification-pref-grid">
                 <label class="notification-pref-card">
                   <div class="notification-pref-copy">
                     <strong>Project materials fully received</strong>
-                    <p>Get an email when a project crosses into a fully received state and is ready for the next step.</p>
+                    <p>Email when a project reaches full material receipt.</p>
                   </div>
                   <input id="prefProjectMaterialsReadyEmail" class="notification-pref-toggle" type="checkbox">
                 </label>
                 <label class="notification-pref-card">
                   <div class="notification-pref-copy">
                     <strong>Low stock alerts</strong>
-                    <p>Get an email when an item drops below its configured stock threshold.</p>
+                    <p>Email when an item drops below its stock threshold.</p>
                   </div>
                   <input id="prefLowStockEmail" class="notification-pref-toggle" type="checkbox">
                 </label>
@@ -191,7 +191,7 @@
               <div class="card-header">
                 <div>
                   <h3>Inbound Webhooks</h3>
-                  <p class="muted-text">Create signed intake endpoints so external systems can push operational events into Modulr.</p>
+                  <p class="muted-text">Create signed endpoints for external systems.</p>
                 </div>
                 <button id="webhookRefreshBtn" type="button" class="muted">Refresh</button>
               </div>
@@ -201,7 +201,7 @@
                 <div class="summary-item"><span>Recent Events</span><strong id="webhookEventCount">-</strong></div>
                 <div class="summary-item"><span>Last Received</span><strong id="webhookLastReceived">-</strong></div>
               </div>
-              <p class="muted-text">Signing format: compute `HMAC-SHA256(secret, timestamp + "." + rawBody)` and send it as `X-Modulr-Signature: sha256=&lt;hex&gt;` with `X-Modulr-Timestamp`.</p>
+              <p class="muted-text">Send `X-Modulr-Timestamp` and `X-Modulr-Signature` using `HMAC-SHA256(secret, timestamp + "." + rawBody)`.</p>
             </section>
 
             <section class="inventory-card">
@@ -233,7 +233,7 @@
 
               <div id="webhookSecretCard" class="webhook-secret-card" style="display:none;">
                 <strong>Webhook Secret</strong>
-                <p class="muted-text">Copy this now. The full secret is only shown right after create or rotate.</p>
+                <p class="muted-text">Copy this now. The full secret is shown only once.</p>
                 <div class="webhook-secret-row">
                   <input id="webhookUrlValue" type="text" readonly>
                   <button id="copyWebhookUrlBtn" type="button" class="action-btn">Copy URL</button>
@@ -249,7 +249,7 @@
               <div class="card-header">
                 <div>
                   <h3>Configured Endpoints</h3>
-                  <p class="muted-text">Use a separate endpoint for each external system so secrets stay isolated.</p>
+                  <p class="muted-text">Use a separate endpoint for each external system.</p>
                 </div>
               </div>
               <div id="webhookEndpointList" class="webhook-endpoint-list"></div>
@@ -259,7 +259,7 @@
               <div class="card-header">
                 <div>
                   <h3>Recent Inbound Events</h3>
-                  <p class="muted-text">This logs accepted webhook calls so you can confirm delivery before deeper automation is added.</p>
+                  <p class="muted-text">Accepted inbound webhook calls.</p>
                 </div>
               </div>
               <div id="webhookEventList" class="webhook-event-list"></div>
@@ -271,7 +271,7 @@
               <div class="card-header">
                 <div>
                   <h3>Location Hierarchy</h3>
-                  <p class="muted-text">Create the approved warehouse, bin, staging, vehicle, field, and write-off locations your team can use across inventory workflows.</p>
+                  <p class="muted-text">Create the locations used across inventory workflows.</p>
                 </div>
                 <button id="locationRefreshBtn" type="button" class="muted">Refresh</button>
               </div>
@@ -325,7 +325,7 @@
                   <label class="toggle-inline"><input id="locationActive" type="checkbox" checked> Active</label>
                   <label class="toggle-inline"><input id="locationConsumptionPoint" type="checkbox"> Consumption point</label>
                 </div>
-                <div class="muted-text">Leave parent empty if this should be a top-level location.</div>
+                <div class="muted-text">Leave blank for a top-level location.</div>
                 <div class="form-row">
                   <button id="locationSaveBtn" type="submit" class="settings-action">Save Location</button>
                   <button id="locationResetBtn" type="button" class="muted">Clear</button>
@@ -338,7 +338,7 @@
               <div class="card-header">
                 <div>
                   <h3>Managed Locations</h3>
-                  <p class="muted-text">Use parents to build the hierarchy your team selects from during receiving, picking, returns, and allocation.</p>
+                  <p class="muted-text">Build the hierarchy used during receiving, picking, returns, and allocation.</p>
                 </div>
               </div>
               <div id="locationTree" class="location-tree">
@@ -352,7 +352,7 @@
               <div class="card-header">
                 <div>
                   <h3>Pilot Readiness</h3>
-                  <p class="muted-text">Quick operating signals for the live pilot week plus simple backup actions before and after each day.</p>
+                  <p class="muted-text">Key signals for the live pilot week.</p>
                 </div>
                 <button id="pilotRefreshBtn" type="button" class="muted">Refresh</button>
               </div>
@@ -367,7 +367,7 @@
 
             <section class="inventory-card">
               <h3>Daily Safeguards</h3>
-              <p class="muted-text">Recommended during the first live week: export a snapshot before opening, again after close, and review low stock or overdue returns the same day.</p>
+              <p class="muted-text">During pilot week, export a snapshot at open and close and review same-day exceptions.</p>
               <div class="form-row">
                 <button id="pilotDownloadSnapshotBtn" type="button" class="settings-action">Download Full Snapshot</button>
                 <button id="pilotExportInventoryBtn" type="button" class="muted">Export Inventory CSV</button>
@@ -378,7 +378,7 @@
             <a class="muted" href="inventory-operations.html">Open Inventory Actions</a>
               </div>
               <div id="pilotExportMsg" class="muted-text"></div>
-              <div class="muted-text" style="margin-top:10px;">Database backup routine is documented in <code>docs/pilot-readiness.md</code> under "DB Backup Routine".</div>
+              <div class="muted-text" style="margin-top:10px;">Backup routine: <code>docs/pilot-readiness.md</code> under <code>DB Backup Routine</code>.</div>
             </section>
 
             <section class="card">

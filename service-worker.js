@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ims-cache-v91';
+const CACHE_NAME = 'ims-cache-v98';
 const ASSETS = [
   '/',
   '/index.html',
