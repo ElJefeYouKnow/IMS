@@ -6700,7 +6700,7 @@ app.get('/api/dashboard/admin', requireRole('admin'), async (req, res) => {
       `, [t, DEFAULT_CATEGORY_NAME, DEFAULT_CATEGORY_RULES.lowStockThreshold]),
       allAsync('SELECT type, code, qty, jobId, ts FROM inventory WHERE tenantId=$1 ORDER BY ts DESC LIMIT 20', [t]),
       allAsync('SELECT code, name FROM items WHERE tenantId=$1 ORDER BY name ASC', [t]),
-      allAsync('SELECT code, countedAt, ts FROM inventory_counts WHERE tenantId=$1', [t]),
+      allAsync('SELECT code, countedAt FROM inventory_counts WHERE tenantId=$1', [t]),
       allAsync("SELECT id, sourceId, code, name, qty, jobId, eta, ts FROM inventory WHERE tenantId=$1 AND type='ordered' ORDER BY ts DESC", [t]),
       allAsync("SELECT sourceId, code, name, qty, jobId, ts, type FROM inventory WHERE tenantId=$1 AND type='in' ORDER BY ts DESC", [t]),
       allAsync("SELECT code, qty, jobId, returnDate, ts, type FROM inventory WHERE tenantId=$1 AND type IN ('out','return') ORDER BY ts DESC", [t]),
@@ -6751,7 +6751,7 @@ app.get('/api/dashboard/manager', async (req, res) => {
     const eventStart = untilTs - windowDays * 24 * 60 * 60 * 1000;
     const [inventory, counts, items, categories, pickEvents, checkinEvents] = await Promise.all([
       allAsync('SELECT code, qty, jobId, ts, type, status, reason, returnDate, sourceType, sourceId, userEmail, userName FROM inventory WHERE tenantId=$1 ORDER BY ts DESC', [t]),
-      allAsync('SELECT code, qty, countedAt, ts FROM inventory_counts WHERE tenantId=$1', [t]),
+      allAsync('SELECT code, qty, countedAt FROM inventory_counts WHERE tenantId=$1', [t]),
       allAsync('SELECT code, name, category, unitPrice, reorderPoint, lowStockEnabled FROM items WHERE tenantId=$1 ORDER BY name ASC', [t]),
       allAsync('SELECT name, rules FROM categories WHERE tenantId=$1', [t]),
       allAsync(
@@ -6802,7 +6802,7 @@ app.get('/api/workflows/overview', async (req, res) => {
          ORDER BY ts DESC`,
         [t]
       ),
-      allAsync('SELECT code, qty, countedAt, ts FROM inventory_counts WHERE tenantId=$1', [t]),
+      allAsync('SELECT code, qty, countedAt FROM inventory_counts WHERE tenantId=$1', [t]),
     ]);
     res.json(workflowBuildOverview({
       jobs: jobs || [],

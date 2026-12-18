@@ -98,6 +98,11 @@ async function run() {
   const authMe = await api('/api/auth/me', { expectedStatus: 200 });
   assert.equal(String(authMe.data?.role || '').toLowerCase(), 'admin', 'smoke test requires an admin user');
 
+  logStep('Checking dashboard and workflow inventory count queries');
+  for (const path of ['/api/dashboard/admin', '/api/dashboard/manager?days=7', '/api/workflows/overview']) {
+    await api(path, { expectedStatus: 200 });
+  }
+
   logStep('3. Creating supplier');
   const createdSupplier = await api('/api/suppliers', {
     method: 'POST',
