@@ -114,7 +114,8 @@ body.auth-page::after{
 .auth-link:focus-visible{outline:2px solid rgba(31,111,92,0.35);outline-offset:2px;border-radius:4px;}
 .auth-checks{display:flex;flex-direction:column;gap:6px;flex:1;}
 .auth-actions .remember-label{display:flex;align-items:center;gap:10px;font-size:var(--text-sm);color:var(--muted);flex-direction:row;}
-.auth-actions input[type="checkbox"]{width:16px;height:16px;margin:0;accent-color:#1f6f5c;border-radius:4px;box-shadow:none;border:1px solid rgba(31,111,92,0.35);}
+.auth-actions input[type="checkbox"]{width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:#1f6f5c;border-radius:4px;box-shadow:none;border:1px solid rgba(31,111,92,0.35);}
+.auth-actions input[type="checkbox"]:focus:not(:focus-visible){outline:none;}
 .back-link{margin-top:14px;width:100%;background:linear-gradient(135deg,rgba(31,111,92,0.14),rgba(19,42,36,0.16));border:1px solid rgba(31,111,92,0.4);box-shadow:0 10px 24px rgba(31,111,92,0.2);color:var(--accent-strong);font-weight:800;text-transform:uppercase;letter-spacing:0.12em;font-size:var(--text-xs);padding:12px;border-radius:12px;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;}
 .back-link:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(31,111,92,0.28);border-color:rgba(31,111,92,0.7);}
 .back-link:focus-visible{outline:3px solid rgba(31,111,92,0.35);outline-offset:2px;}
@@ -123,7 +124,7 @@ body.auth-page::after{
 .tab-toggle button.active{background:linear-gradient(135deg,#132a24,#1f6f5c);color:#fff;border-color:rgba(31,111,92,0.4);box-shadow:0 8px 20px rgba(31,111,92,0.25);}
 .admin-note{font-size:var(--text-sm);color:#b91c1c;background:#fff5f5;padding:8px;border-radius:var(--radius-sm);border:1px solid #fecdd3;}
 .hint{color:var(--muted);font-size:var(--text-base);margin-bottom:14px;line-height:1.45;}
-body.auth-page .form-row input,
+body.auth-page .form-row input:where(:not([type="checkbox"])),
 body.auth-page .form-row textarea,
 body.auth-page .form-row select{
   background:#fff;
@@ -131,14 +132,14 @@ body.auth-page .form-row select{
   box-shadow:0 8px 18px rgba(24,36,32,0.08);
   transition:border-color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
-body.auth-page .form-row input:focus,
+body.auth-page .form-row input:where(:not([type="checkbox"])):focus,
 body.auth-page .form-row textarea:focus,
 body.auth-page .form-row select:focus{
   outline:none;
   border-color:rgba(31,111,92,0.6);
   box-shadow:0 0 0 3px rgba(31,111,92,0.18), 0 10px 22px rgba(24,36,32,0.12);
 }
-body.auth-page .form-row input:hover,
+body.auth-page .form-row input:where(:not([type="checkbox"])):hover,
 body.auth-page .form-row textarea:hover,
 body.auth-page .form-row select:hover{
   transform:translateY(-1px);
