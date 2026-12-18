@@ -39,7 +39,18 @@ function getEditModalEls(){
     category: document.getElementById('itemEditCategory'),
     unitPrice: document.getElementById('itemEditUnitPrice'),
     material: document.getElementById('itemEditMaterial'),
-    shape: document.getElementById('itemEditShape'),
+    uom: document.getElementById('itemEditUom'),
+    serialized: document.getElementById('itemEditSerialized'),
+    lot: document.getElementById('itemEditLot'),
+    expires: document.getElementById('itemEditExpires'),
+    warehouse: document.getElementById('itemEditWarehouse'),
+    zone: document.getElementById('itemEditZone'),
+    bin: document.getElementById('itemEditBin'),
+    reorderPoint: document.getElementById('itemEditReorderPoint'),
+    minStock: document.getElementById('itemEditMinStock'),
+    supplierId: document.getElementById('itemEditSupplierId'),
+    supplierSku: document.getElementById('itemEditSupplierSku'),
+    supplierUrl: document.getElementById('itemEditSupplierUrl'),
     brand: document.getElementById('itemEditBrand'),
     tags: document.getElementById('itemEditTags'),
     lowStockEnabled: document.getElementById('itemEditLowStockEnabled'),
@@ -49,7 +60,7 @@ function getEditModalEls(){
 }
 
 function syncCategoryOptions(targetSelect){
-  const source = document.getElementById('category');
+  const source = document.getElementById('itemCategory');
   if(!source || !targetSelect) return;
   targetSelect.innerHTML = '';
   Array.from(source.options).forEach(opt=>{
@@ -60,11 +71,16 @@ function syncCategoryOptions(targetSelect){
   });
 }
 
+let editingShape = '';
 function openEditModal(item){
   const els = getEditModalEls();
   if(!els || !item) return;
   syncCategoryOptions(els.category);
+  editingShape = item.shape || '';
   currentEditId = item.code;
+  for(const key of ['material','brand','supplierId','supplierSku','supplierUrl']){
+    els[key].value = item[key] ?? item[key.toLowerCase()] ?? '';
+  }
   els.code.value = item.code || '';
   els.name.value = item.name || '';
   els.category.value = item.category || DEFAULT_CATEGORY_NAME;
@@ -241,7 +257,7 @@ async function loadCategories(){
 }
 
 function renderCategoryOptions(){
-  const select = document.getElementById('category');
+  const select = document.getElementById('itemCategory');
   if(!select) return;
   const list = categoriesCache.length ? categoriesCache : [{ name: DEFAULT_CATEGORY_NAME }];
   const current = select.value;
@@ -300,29 +316,27 @@ async function renderTable(){
   filtered.sort((a,b)=> a.code.localeCompare(b.code));
   if(!filtered.length){
     const tr=document.createElement('tr');
-<<<<<<< HEAD
-    tr.innerHTML=`<td colspan="9" style="text-align:center;color:#6b7280;">No items in catalog</td>`;
-=======
-    tr.innerHTML=`<td colspan="7" style="text-align:center;color:#6b7280;">No items in catalog</td>`;
->>>>>>> 77a36eac54caad805d2b98c7aefa17235c6215c1
+    tr.innerHTML=`<td colspan="10" style="text-align:center;color:#6b7280;">No items in catalog</td>`;
     tbody.appendChild(tr);
     return;
   }
   filtered.forEach(item=>{
     const tr=document.createElement('tr');
-<<<<<<< HEAD
-    const price = item.unitPrice ? `$${parseFloat(item.unitPrice).toFixed(2)}` : FALLBACK;
-    const material = item.material || FALLBACK;
-    const shape = item.shape || FALLBACK;
-    const brand = item.brand || FALLBACK;
-    const notes = item.notes || FALLBACK;
-    tr.innerHTML=`<td>${item.code}</td><td>${item.name}</td><td>${item.category||FALLBACK}</td><td>${price}</td><td>${material}</td><td>${shape}</td><td>${brand}</td><td>${notes}</td><td><button class="edit-btn" data-code="${item.code}">Edit</button> <button class="delete-btn" data-code="${item.code}" class="muted">Delete</button></td>`;
-=======
     const unitPriceNum = unitPriceValue(item);
     const price = Number.isFinite(unitPriceNum) ? `$${unitPriceNum.toFixed(2)}` : FALLBACK;
     const reorder = Number.isFinite(Number(item.reorderPoint)) ? item.reorderPoint : '';
-    tr.innerHTML=`<td>${item.code}</td><td>${item.name}</td><td>${item.category||FALLBACK}</td><td>${price}</td><td>${reorder}</td><td><button class="edit-btn" data-code="${item.code}">Edit</button> <button class="delete-btn" data-code="${item.code}" class="muted">Delete</button></td>`;
->>>>>>> 77a36eac54caad805d2b98c7aefa17235c6215c1
+    const supplier = suppliersCache.find(s=>s.id === (item.supplierId ?? item.supplierid));
+    for(const value of [item.code,item.name,item.category,price,supplier?.name,item.material,item.brand,item.notes,reorder]){
+      tr.insertCell().textContent = value ?? FALLBACK;
+    }
+    const actions = tr.insertCell();
+    for(const action of ['Edit','Delete']){
+      const button = document.createElement('button');
+      button.className = action.toLowerCase() + '-btn';
+      button.dataset.code = item.code;
+      button.textContent = action;
+      actions.append(button);
+    }
     tbody.appendChild(tr);
   });
   document.querySelectorAll('.edit-btn').forEach(btn=> btn.addEventListener('click',editItem));
@@ -376,6 +390,12 @@ async function renderCategoryTable(){
 }
 
 function renderSupplierTable(){
+  for(const id of ['itemSupplierId','itemEditSupplierId']){
+    const select = document.getElementById(id);
+    const previous = select.value;
+    select.replaceChildren(new Option('No supplier',''), ...suppliersCache.map(s=>new Option(s.name,s.id)));
+    select.value = previous;
+  }
   const tbody = document.querySelector('#supplierTable tbody');
   if(!tbody) return;
   const search = (document.getElementById('supplierSearch')?.value || '').toLowerCase();
@@ -560,7 +580,7 @@ function clearForm(){
   document.getElementById('itemForm').reset();
   document.getElementById('itemCode').disabled = false;
   document.getElementById('addBtn').textContent = 'Add Item';
-  const categorySelect = document.getElementById('category');
+  const categorySelect = document.getElementById('itemCategory');
   if(categorySelect){
     categorySelect.value = categoriesCache.find(c=> c.name === DEFAULT_CATEGORY_NAME)?.name || categorySelect.value;
   }
@@ -590,10 +610,10 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   await loadCategories();
   renderCategoryOptions();
   await renderCategoryTable();
-  await renderTable();
   suppliersCache = await loadSuppliers();
+  await renderTable();
   renderSupplierTable();
-  const categorySelect = document.getElementById('category');
+  const categorySelect = document.getElementById('itemCategory');
   const lowStockCheckbox = document.getElementById('itemLowStockEnabled');
   if(categorySelect && lowStockCheckbox){
     lowStockCheckbox.checked = getCategoryLowStockEnabled(categorySelect.value);
@@ -723,16 +743,13 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     ev.preventDefault();
     const code = document.getElementById('itemCode').value.trim();
     const name = document.getElementById('itemName').value.trim();
-    const category = document.getElementById('category').value.trim();
-    const unitPrice = document.getElementById('unitPrice').value;
+    const category = document.getElementById('itemCategory').value.trim();
+    const unitPrice = document.getElementById('itemUnitPrice').value;
     const material = document.getElementById('itemMaterial').value.trim();
-    const shape = document.getElementById('itemShape').value.trim();
     const brand = document.getElementById('itemBrand').value.trim();
     const tagsRaw = document.getElementById('itemTags').value;
     const lowStockEnabled = document.getElementById('itemLowStockEnabled').checked;
-<<<<<<< HEAD
     const notes = document.getElementById('itemNotes').value.trim();
-=======
     const uom = document.getElementById('itemUom').value.trim();
     const serialized = document.getElementById('itemSerialized').checked;
     const lot = document.getElementById('itemLot').checked;
@@ -742,19 +759,19 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     const bin = document.getElementById('itemBin').value.trim();
     const reorderPointRaw = document.getElementById('itemReorderPoint').value;
     const minStockRaw = document.getElementById('itemMinStock').value;
->>>>>>> 77a36eac54caad805d2b98c7aefa17235c6215c1
-    const description = document.getElementById('description').value.trim();
+    const description = document.getElementById('itemDescription').value.trim();
     if(!code||!name){alert('Code and name are required');return}
     
     const tags = normalizeTags(tagsRaw);
-<<<<<<< HEAD
-    const item = { code, name, category, unitPrice: unitPrice ? parseFloat(unitPrice) : null, material, shape, brand, notes, description, tags, lowStockEnabled };
-=======
     const item = {
       code,
       name,
       category,
       unitPrice: unitPrice ? parseFloat(unitPrice) : null,
+      material, brand, notes,
+      supplierId: document.getElementById('itemSupplierId').value.trim(),
+      supplierSku: document.getElementById('itemSupplierSku').value.trim(),
+      supplierUrl: document.getElementById('itemSupplierUrl').value.trim(),
       description,
       tags,
       lowStockEnabled,
@@ -768,7 +785,6 @@ document.addEventListener('DOMContentLoaded', async ()=>{
       reorderPoint: reorderPointRaw === '' ? null : Number(reorderPointRaw),
       minStock: minStockRaw === '' ? null : Number(minStockRaw)
     };
->>>>>>> 77a36eac54caad805d2b98c7aefa17235c6215c1
     if(currentEditId){
       item.oldCode = currentEditId;
     }
@@ -799,7 +815,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
       const category = editEls.category.value.trim();
       const unitPrice = editEls.unitPrice.value;
       const material = editEls.material ? editEls.material.value.trim() : '';
-      const shape = editEls.shape ? editEls.shape.value.trim() : '';
+      const shape = editingShape;
       const brand = editEls.brand ? editEls.brand.value.trim() : '';
       const tagsRaw = editEls.tags.value;
       const lowStockEnabled = editEls.lowStockEnabled ? editEls.lowStockEnabled.checked : true;
@@ -816,14 +832,15 @@ document.addEventListener('DOMContentLoaded', async ()=>{
       const minStockRaw = editEls.minStock?.value || '';
       if(!code || !name){ alert('Code and name are required'); return; }
       const tags = normalizeTags(tagsRaw);
-<<<<<<< HEAD
-      const item = { code, name, category, unitPrice: unitPrice ? parseFloat(unitPrice) : null, material, shape, brand, notes, description, tags, lowStockEnabled };
-=======
       const item = {
         code,
         name,
         category,
         unitPrice: unitPrice ? parseFloat(unitPrice) : null,
+        material, shape, brand, notes,
+        supplierId: document.getElementById('itemEditSupplierId').value.trim(),
+        supplierSku: document.getElementById('itemEditSupplierSku').value.trim(),
+        supplierUrl: document.getElementById('itemEditSupplierUrl').value.trim(),
         description,
         tags,
         lowStockEnabled,
@@ -837,7 +854,6 @@ document.addEventListener('DOMContentLoaded', async ()=>{
         reorderPoint: reorderPointRaw === '' ? null : Number(reorderPointRaw),
         minStock: minStockRaw === '' ? null : Number(minStockRaw)
       };
->>>>>>> 77a36eac54caad805d2b98c7aefa17235c6215c1
       if(currentEditId){
         item.oldCode = currentEditId;
       }
