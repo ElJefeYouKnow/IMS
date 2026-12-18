@@ -4,7 +4,7 @@ Full-stack inventory management with dashboard, check-in/check-out, reservations
 
 ## Prerequisites
 
-- **Node.js 14+** (download from https://nodejs.org/)
+- **Node.js 24 and pnpm 10** (download from https://nodejs.org/)
 - Windows PowerShell or Command Prompt
 
 ## Quick Start
@@ -12,7 +12,7 @@ Full-stack inventory management with dashboard, check-in/check-out, reservations
 1. **Install dependencies** (first time only):
 ```powershell
 cd D:\IMS
-npm install
+pnpm install
 ```
 
 2. **Start the server**:
@@ -20,7 +20,7 @@ npm install
 # set your DB connection
 set DATABASE_URL=postgres://user:pass@host:5432/ims
 set DATABASE_SSL=true   # use false only for local non-TLS
-npm start
+pnpm start
 # or use the setup script:
 .\start.ps1
 ```

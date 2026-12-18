@@ -23,7 +23,7 @@ $env:IMS_TENANT_CODE
 3. Start the server:
 
 ```powershell
-npm start
+pnpm start
 ```
 
 4. Wait for startup to complete. Do not open the app until the server finishes schema/bootstrap work.
@@ -41,7 +41,7 @@ Use one or more of these checks:
 $env:IMS_BASE_URL='http://127.0.0.1:3000'
 $env:IMS_EMAIL='admin@example.com'
 $env:IMS_PASSWORD='ChangeMe123!'
-npm run smoke:pilot
+pnpm run smoke:pilot
 ```
 
 If startup fails or pilot tools do not load, stop and resolve the database issue before users transact.

@@ -54,12 +54,12 @@ function Install-Dependencies {
 
     $needsInstall = $ForceInstall -or -not (Test-Path (Join-Path $scriptDir 'node_modules'))
     if (-not $needsInstall) {
-        Write-Host "Dependencies already installed. Skipping npm install." -ForegroundColor Green
+        Write-Host "Dependencies already installed. Skipping pnpm install." -ForegroundColor Green
         return
     }
 
     Write-Host "`nInstalling dependencies..." -ForegroundColor Cyan
-    & $script:npmCommand install
+    & $script:pnpmCommand install
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to install dependencies."
     }
@@ -74,14 +74,14 @@ if (-not (Test-CommandExists 'node')) {
 $nodeVersion = node --version
 Write-Host "Node.js version: $nodeVersion" -ForegroundColor Green
 
-if (-not (Test-CommandExists 'npm')) {
-    Write-Host "npm is not available in PATH" -ForegroundColor Red
+if (-not (Test-CommandExists 'pnpm')) {
+    Write-Host "pnpm is not available in PATH" -ForegroundColor Red
     exit 1
 }
 
-$script:npmCommand = 'npm.cmd'
-if (-not (Test-CommandExists $script:npmCommand)) {
-    Write-Host "npm.cmd is not available in PATH" -ForegroundColor Red
+$script:pnpmCommand = 'pnpm.cmd'
+if (-not (Test-CommandExists $script:pnpmCommand)) {
+    Write-Host "pnpm.cmd is not available in PATH" -ForegroundColor Red
     exit 1
 }
 
@@ -99,8 +99,8 @@ Write-Host "  Projects:   http://localhost:8000/job-creator.html"
 
 if ($Mode -eq 'dev') {
     Write-Host "`nStarting in watch mode (nodemon)..." -ForegroundColor Cyan
-    & $script:npmCommand run dev
+    & $script:pnpmCommand run dev:server
 } else {
     Write-Host "`nStarting in normal mode..." -ForegroundColor Cyan
-    & $script:npmCommand start
+    & $script:pnpmCommand start
 }

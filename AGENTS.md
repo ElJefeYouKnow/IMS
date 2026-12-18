@@ -1,14 +1,9 @@
-# IMS in Codex Cloud
+# IMS
 
-For local startup, authenticated dashboard checks, screenshots and private preview links,
-read [docs/cloud-preview.md](docs/cloud-preview.md). This workspace uses PostgreSQL,
-port 3001 and Playwright CLI. Check the current environment before reusing any URL.
-Loopback auto-login can mask hosted sign-in issues. Verify API responses as well as the page.
-Keep credentials, browser state, screenshots and generated receipt photos out of commits.
+Node 24, pnpm 10, Express and PostgreSQL. See [Cloud setup](docs/cloud-preview.md).
+Use `pnpm dev` and `pnpm verify`. Keep secrets and generated files out of Git.
 
-## Save progress across chats
-
-As you work, verify each coherent change, commit it, and push it to origin/main
-so the next chat can pick it up. Stage only files relevant to the task. Fetch
-origin/main first and integrate upstream changes safely. Never force-push.
-Verify the remote commit and report any push failure or branch protection.
+Check visibility before pushing. **If private or moving to private, alert the user,
+pause frequent main pushes and disable or review CI for billing first.**
+When public, fetch main, verify and commit each coherent change, push to origin/main
+and confirm the remote commit. Never force-push.

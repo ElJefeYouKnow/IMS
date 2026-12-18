@@ -66,7 +66,7 @@ playwright-cli -s=ims screenshot --filename=dashboard.png
 playwright-cli -s=ims close
 ```
 
-For regression coverage, npm run smoke:pilot checks the same routes and writes
+For regression coverage, pnpm run smoke:pilot checks the same routes and writes
 sample business records. Use a disposable local admin tenant with IMS_BASE_URL,
 IMS_EMAIL, IMS_PASSWORD and IMS_TENANT_CODE set privately. See scripts/pilot-smoke.js.
 

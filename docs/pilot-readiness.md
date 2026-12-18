@@ -36,7 +36,7 @@ Run against a live local or staging server:
 $env:IMS_BASE_URL='http://127.0.0.1:3000'
 $env:IMS_EMAIL='admin@example.com'
 $env:IMS_PASSWORD='ChangeMe123!'
-npm run smoke:pilot
+pnpm run smoke:pilot
 ```
 
 Optional:
