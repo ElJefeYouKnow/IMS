@@ -8,6 +8,7 @@ IMS is a codebase written by and for agents. Humans set product direction and re
 - Use Better Auth for identity and sessions. Keep tenant membership and workflow permissions explicit on the server. Derive tenant context from the authenticated user, check permissions at the operation boundary, and scope database access to that tenant. Preserve existing data and plan how existing users will sign in before switching authentication.
 - Keep a stable, typed HTTP API for the mobile client. Validate request payloads and external inputs at runtime, and derive TypeScript types from those schemas where practical. Use typed database queries and explicit workflow states so invalid transitions and missing tenant context are hard to express. Keep unchecked casts and `any` out of business logic.
 - Migrate to pnpm 12. Pin the version for the web and Expo projects, regenerate their lockfiles, and verify frozen installs and the existing checks locally and in CI.
+- Upgrade PostgreSQL from 17 to 19, subject to hosting and extension compatibility. Align local development and CI with the target major version. Rehearse the upgrade and rollback on a restored copy, then verify schema migrations, inventory workflows, and tenant isolation before upgrading deployed data.
 
 ## Visible validation loops
 
