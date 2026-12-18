@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js",
+    "dev": "concurrently -k \"node --watch scripts/api.mts\" \"node scripts/web.mts\"",
     "dev:server": "nodemon server.js",
     "local": "powershell -ExecutionPolicy Bypass -File .\\start.ps1",
     "local:start": "powershell -ExecutionPolicy Bypass -File .\\start.ps1 -Mode start",
@@ -15,9 +15,10 @@
     "test:watch": "vitest tests/materials.test.ts",
     "typecheck": "tsc",
     "lint": "eslint server.js js capabilities scripts src tests",
-    "format:check": "prettier --check src tests eslint.config.mjs tsconfig.json",
+    "format:check": "prettier --check src tests \"scripts/*.mts\" eslint.config.mjs tsconfig.json",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check",
-    "verify": "pnpm run check && pnpm test"
+    "verify": "pnpm check && pnpm test && pnpm build",
+    "build": "node scripts/web.mts --build"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@playwright/cli": "^0.1.26",
     "@playwright/test": "^1.0.0",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.0.0",

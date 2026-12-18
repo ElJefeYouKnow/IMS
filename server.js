@@ -41,7 +41,8 @@ function loadOptionalEnvFile(filePath) {
   }
 }
 
-loadOptionalEnvFile(path.join(__dirname, '.env.local'));
+if (NODE_ENV !== 'test') loadOptionalEnvFile(path.join(__dirname, '.env.local'));
+const dataDir = NODE_ENV === 'test' && process.env.IMS_TEST_DATA_DIR || path.join(__dirname, 'data');
 
 const PORT = process.env.PORT || 8000;
 const BASE_DOMAIN = process.env.BASE_DOMAIN || 'modulr.pro';
@@ -137,7 +138,7 @@ const DEV_PASSWORD = process.env.DEV_DEFAULT_PASSWORD || 'Dev123!';
 const DEV_TENANT_CODE = process.env.DEV_TENANT_CODE || 'dev';
 const DEV_TENANT_ID = process.env.DEV_TENANT_ID || DEV_TENANT_CODE;
 const DEV_RESET_TOKEN = process.env.DEV_RESET_TOKEN || 'reset-all-data-now';
-const SELLER_DATA_PATH = path.join(__dirname, 'data', 'seller-admin.json');
+const SELLER_DATA_PATH = path.join(dataDir, 'seller-admin.json');
 const SELLER_ACTIVITY_LIMIT = 8;
 const DEFAULT_CATEGORY_NAME = 'Uncategorized';
 const DEFAULT_CATEGORY_RULES = {
@@ -5205,7 +5206,7 @@ const LOCK_MS = 15 * 60 * 1000;
 
 app.post('/api/auth/dev-login', async (req, res) => {
   try {
-    if (IS_PROD || !isLocalhostRequest(req)) return res.status(404).json({ error: 'not found' });
+    if (IS_PROD || NODE_ENV === 'test' || !isLocalhostRequest(req)) return res.status(404).json({ error: 'not found' });
     await ensureDevAccount();
     const tenantId = DEV_TENANT_ID || normalizeTenantCode(DEV_TENANT_CODE);
     const user = await getAsync('SELECT * FROM users WHERE LOWER(email)=LOWER($1) AND tenantId=$2', [DEV_EMAIL, tenantId]);
@@ -5924,7 +5925,7 @@ app.post('/api/procurement/vendor-open', requireRole('admin'), async (req, res) 
 const FIELD_PURCHASE_RECEIPT_PHOTO_LIMIT = 2;
 const FIELD_PURCHASE_RECEIPT_PHOTO_MAX_BYTES = 300 * 1024;
 const FIELD_PURCHASE_RECEIPT_PHOTO_TOTAL_BYTES = FIELD_PURCHASE_RECEIPT_PHOTO_LIMIT * FIELD_PURCHASE_RECEIPT_PHOTO_MAX_BYTES;
-const FIELD_PURCHASE_RECEIPT_DIR = path.join(__dirname, 'data', 'receipt-photos');
+const FIELD_PURCHASE_RECEIPT_DIR = path.join(dataDir, 'receipt-photos');
 
 function estimateReceiptPhotoBytes(dataUrl = '') {
   const base64 = String(dataUrl || '').split(',')[1] || '';
@@ -8128,7 +8129,10 @@ async function startServer() {
     loadSellerStore();
     await initDb();
     console.log(`Database bootstrap complete. Phase: ${initDbPhase}`);
-    app.listen(PORT, () => console.log(`Server listening on ${PUBLIC_BASE_URL}`));
+    const server = app.listen(PORT, process.env.IMS_LISTEN_HOST, () => {
+      console.log(`Server listening on ${PUBLIC_BASE_URL}`);
+      if (NODE_ENV === 'test') process.send?.(server.address().port);
+    });
   } catch (err) {
     console.error(`Startup failed during database initialization at phase "${initDbPhase}"`, err);
     process.exit(1);
