@@ -2,17 +2,41 @@
 
 Full-stack inventory management with dashboard, check-in/check-out, reservations, job tracking, and catalog management.
 
-## Prerequisites
+## Web development
 
-- **Node.js 24 and pnpm 10** (download from https://nodejs.org/)
-- Windows PowerShell or Command Prompt
+Use Node 24, PostgreSQL 17 and the pnpm version pinned in package.json.
+See [Cloud setup](docs/cloud-preview.md) for the prepared database and Playwright CLI.
 
-## Quick Start
+```sh
+corepack enable pnpm
+pnpm install --frozen-lockfile
+# Configure a local PostgreSQL database in .env.local using .env.local.example
+pnpm dev
+```
+
+Open http://127.0.0.1:3001/login.html. Vite watches the browser assets and
+proxies /api to Express on loopback port 3002. Use IMS_WEB_PORT and IMS_API_PORT
+to change these. Set CODEX_PREVIEW_HOST to the exact private preview hostname
+only when exposing the development server in Cloud.
+
+- `pnpm check` runs TypeScript, ESLint and Prettier. Type checking and formatting
+  focus on new modules, tooling and tests. Existing JS also gets basic lint checks.
+- `pnpm test` runs Vitest. Use `pnpm test:watch` while editing calculations.
+- `pnpm test:api` and `pnpm test:e2e` use disposable databases. See [Testing](TESTING.md).
+- `pnpm verify` runs all checks, the multipage build and integration tests.
+- `pnpm build` produces frontend assets in dist. Existing deployments still use
+  `pnpm start` to serve the original frontend and API from Express.
+
+Dependency updates must use pnpm. The workspace waits 10,080 minutes (seven days)
+before resolving new versions. Commit pnpm-lock.yaml. CI uses frozen installs.
+The separate Expo app in mobile has its own dependency setup.
+
+## Express-only quick start (Windows)
 
 1. **Install dependencies** (first time only):
 ```powershell
 cd D:\IMS
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 2. **Start the server**:

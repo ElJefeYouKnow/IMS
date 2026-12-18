@@ -26,29 +26,36 @@ db=/workspace/local/pgdata
 "$pg" -D "$db" -l /workspace/work/db.log -o "-k $db -h ''" start
 ```
 
+Use Node 24 and the pinned pnpm. For a read-only home directory, use the
+following workspace-local paths. Repeat the exports in new terminals.
+
 ```bash
 cd /workspace/IMS
-NODE_PATH=/workspace/local/ims/node_modules \
-DATABASE_URL='postgresql://postgres@localhost/postgres?host=/workspace/local/pgdata' \
-DATABASE_SSL=false PORT=3001 node server.js
+export COREPACK_HOME=/workspace/work/corepack XDG_CACHE_HOME=/workspace/work/cache
+export XDG_DATA_HOME=/workspace/work/share NODE_USE_ENV_PROXY=1
+mkdir -p /workspace/work/bin
+corepack enable --install-directory /workspace/work/bin pnpm
+export PATH="/workspace/work/bin:$PATH"
+pnpm install --frozen-lockfile
+pnpm verify
+# For hosted access only, set CODEX_PREVIEW_HOST to the current portal hostname.
+pnpm dev
 ```
 
-The prepared modules live outside the checkout. If the cluster or modules are
-missing, check environment setup before proceeding. Never point pilot tests at
-production. Restart the IMS process after server.js changes. After sleep, check
-both processes again. This manual launch may need repeating.
+Vite listens on 3001 and proxies API requests to Express on 3002. The dev
+launcher detects the prepared socket when DATABASE_URL and .env.local are absent.
+After wake, check both PostgreSQL and the web server. For the original Express
+server use `pnpm start` with explicit database settings.
 
 ## Render the admin dashboard
 
-Use a separate scratch directory outside the web root. The npm package is
-@playwright/cli. The following uses system Chromium in the isolated Cloud
-container. Limit this unsandboxed browser session to trusted local IMS pages.
+Use the CLI pinned in the repo from a scratch directory outside the web root.
+Limit this unsandboxed browser session to trusted local IMS pages.
 
 ```bash
 mkdir -p /workspace/work/ims-browser
 cd /workspace/work/ims-browser
-export HOME="$PWD" PATH="$PWD/node_modules/.bin:$PATH"
-npm install --cache ./cache --no-audit --no-fund @playwright/cli@0.1.27
+export HOME="$PWD" PATH="/workspace/IMS/node_modules/.bin:$PATH"
 cat > config.json <<'JSON'
 {"browser":{"browserName":"chromium","launchOptions":{"executablePath":"/usr/bin/chromium","args":["--no-sandbox"]}}}
 JSON
@@ -87,7 +94,7 @@ IMS_EMAIL, IMS_PASSWORD and IMS_TENANT_CODE set privately. See scripts/pilot-smo
    For HTTP 500 responses check server and PostgreSQL logs. The inventory_counts
    timestamp is countedAt.
 4. Attach the PNG when supported. Tool output alone may be invisible to the user.
-   For a non-sensitive test screenshot you can copy dashboard.png to a unique,
-   untracked PNG name in /workspace/IMS and link that path on the private preview.
+   For a non-sensitive test screenshot, use a unique temporary file under
+   /workspace/IMS/icons and link /icons/filename.png on the private preview.
    Verify the image loads. Remove the copy when no longer needed. Never serve
    session files, credentials or browser logs.
