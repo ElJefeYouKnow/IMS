@@ -7,6 +7,7 @@ IMS is a codebase written by and for agents. Humans set product direction and re
 - Move the web app to TanStack Start with React and strict TypeScript. Keep PostgreSQL and introduce versioned schema migrations. Organize code around workflows such as inventory movements, reservations, purchasing, and jobs. Keep business rules in server-side modules that web routes and API handlers can both call.
 - Use Better Auth for identity and sessions. Keep tenant membership and workflow permissions explicit on the server. Derive tenant context from the authenticated user, check permissions at the operation boundary, and scope database access to that tenant. Preserve existing data and plan how existing users will sign in before switching authentication.
 - Keep a stable, typed HTTP API for the mobile client. Validate request payloads and external inputs at runtime, and derive TypeScript types from those schemas where practical. Use typed database queries and explicit workflow states so invalid transitions and missing tenant context are hard to express. Keep unchecked casts and `any` out of business logic.
+- Migrate to pnpm 12. Pin the version for the web and Expo projects, regenerate their lockfiles, and verify frozen installs and the existing checks locally and in CI.
 
 ## Visible validation loops
 
