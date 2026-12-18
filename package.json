@@ -11,14 +11,17 @@
     "local:start": "powershell -ExecutionPolicy Bypass -File .\\start.ps1 -Mode start",
     "local:cmd": "local.cmd",
     "smoke:pilot": "node scripts/pilot-smoke.js",
-    "test": "vitest run tests/materials.test.ts",
-    "test:watch": "vitest tests/materials.test.ts",
+    "test": "vitest run tests/unit",
+    "test:watch": "vitest tests/unit",
     "typecheck": "tsc",
-    "lint": "eslint server.js js capabilities scripts src tests",
-    "format:check": "prettier --check src tests \"scripts/*.mts\" eslint.config.mjs tsconfig.json",
+    "lint": "eslint server.js js capabilities scripts src tests playwright.config.mts",
+    "format:check": "prettier --check src tests \"scripts/*.mts\" eslint.config.mjs tsconfig.json playwright.config.mts",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check",
-    "verify": "pnpm check && pnpm test && pnpm build",
-    "build": "node scripts/web.mts --build"
+    "verify": "pnpm check && pnpm test && pnpm build && pnpm test:integration",
+    "build": "node scripts/web.mts --build",
+    "test:api": "node scripts/integration.mts api",
+    "test:e2e": "node scripts/integration.mts browser",
+    "test:integration": "node scripts/integration.mts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

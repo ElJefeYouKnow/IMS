@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roundQty, normalizeJobMaterialRow } from "../src/materials";
+import { roundQty, normalizeJobMaterialRow } from "../../src/materials";
 
 describe("material quantities", () => {
   it.each([
